@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>2026 马年除夕 · 赵相七的惊喜</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: black;
+            overflow: hidden;
+            font-family: 'KaiTi', 'Microsoft YaHei', '楷体', '华文楷体', cursive, sans-serif;
+            height: 100vh;
+            width: 100vw;
+            position: fixed;
+        }
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: auto;
+        }
+        /* 覆盖层 - 采用grid三行布局，完美适配各种屏幕 */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+            display: grid;
+            grid-template-rows: auto 1fr auto;  /* 上中下三行自适应 */
+            align-items: center;                 /* 水平居中 */
+            justify-items: center;                /* 水平居中 */
+            color: white;
+            text-shadow: 0 0 15px #ffaa00, 0 0 30px #ff5500, 2px 2px 4px rgba(0,0,0,0.8);
+            padding: 1vh 2vw 1vh 2vw;            /* 使用视口单位，保持边距 */
+        }
+
+        /* 顶部区域 */
+        .top-section {
+            text-align: center;
+            width: 100%;
+            margin-top: 0.5vh;
+        }
+        .title {
+            font-size: clamp(2.2rem, 13vw, 5.5rem);
+            font-weight: bold;
+            letter-spacing: 0.2rem;
+            animation: glowPulse 2.5s infinite ease-in-out;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+        .title span {
+            display: inline-block;
+            transform: scale(1.2);
+            margin: 0 0.2rem;
+            color: #ffd966;
+        }
+        .subtitle {
+            font-size: clamp(1.2rem, 5.5vw, 2.5rem);
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(4px);
+            padding: 0.2rem 1rem;
+            border-radius: 60px;
+            border: 2px solid rgba(255,215,0,0.7);
+            box-shadow: 0 0 30px rgba(255,200,0,0.5);
+            margin-top: 0.5vh;
+            font-weight: 400;
+            white-space: nowrap;
+            display: inline-block;
+        }
+
+        /* 中间区域 - 自动撑开，垂直居中 */
+        .mid-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5vh;          /* 使用视口高度单位，避免挤压 */
+            padding: 0 2vw;
+        }
+
+        /* 赵相七祝福卡片 */
+        .greeting-card {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 215, 0, 0.7);
+            border-radius: 50px;
+            padding: 1.2vh 4vw;
+            box-shadow: 0 0 50px rgba(255, 200, 0, 0.7), inset 0 0 20px rgba(255, 236, 153, 0.5);
+            animation: cardFloat 4s ease-in-out infinite;
+            width: fit-content;
+            max-width: 95%;
+        }
+
+        .greeting-card p {
+            font-size: clamp(1.1rem, 4.8vw, 2.2rem);
+            line-height: 1.4;
+            margin: 0.3vh 0;
+            text-shadow: 0 0 20px #ffcc00, 0 0 40px #ff8800;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .greeting-card .big {
+            font-size: clamp(1.7rem, 7vw, 3.2rem);
+            font-weight: bold;
+            background: linear-gradient(135deg, #ffe484, #ffc800, #ffaa33);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 0.5vh 0;
+            filter: drop-shadow(0 0 12px #ffb700);
+        }
+
+        .greeting-card span {
+            background: linear-gradient(135deg, #ffd966, #ffb347, #ff8c42);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: bold;
+        }
+
+        /* 倒计时卡片 */
+        .countdown-card {
+            background: rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid #ffd966;
+            border-radius: 50px;
+            padding: 1.2vh 5vw;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.8);
+            width: fit-content;
+            max-width: 95%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .countdown-line {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: baseline;
+            gap: 0.5vw 1vw;
+        }
+
+        .countdown-text {
+            font-size: clamp(1rem, 4.5vw, 1.9rem);
+            color: #ffecb3;
+            text-shadow: 0 0 12px #ffaa00;
+            white-space: nowrap;
+        }
+
+        .countdown-time {
+            font-size: clamp(1.3rem, 6vw, 2.6rem);
+            font-weight: 700;
+            background: linear-gradient(145deg, #ffe68f, #ffb347);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 12px #ffb700);
+            white-space: nowrap;
+        }
+
+        .countdown-sub {
+            font-size: clamp(0.9rem, 4vw, 1.6rem);
+            color: #ffd699;
+            margin-top: 0.5vh;
+            text-shadow: 0 0 8px #ff8800;
+            white-space: nowrap;
+        }
+
+        /* 底部区域 */
+        .bottom-section {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 2vw 4vw;
+            margin-bottom: 0.5vh;
+        }
+
+        .footer-left {
+            font-size: clamp(1rem, 4.5vw, 1.5rem);
+            color: #ffb87c;
+            background: rgba(0,0,0,0.3);
+            padding: 0.6vh 4vw;
+            border-radius: 40px;
+            border: 1px solid #ff9900;
+            backdrop-filter: blur(4px);
+            white-space: nowrap;
+        }
+
+        .info {
+            font-size: clamp(0.9rem, 4.2vw, 1.4rem);
+            background: rgba(0,0,0,0.4);
+            padding: 0.6vh 4vw;
+            border-radius: 40px;
+            border: 1px solid #f1c40f;
+            color: #ffe484;
+            letter-spacing: 1px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 20px rgba(255,215,0,0.6);
+            white-space: nowrap;
+        }
+        .info i {
+            font-style: normal;
+            margin-right: 4px;
+            font-size: 1.2em;
+        }
+
+        @keyframes glowPulse {
+            0% { text-shadow: 0 0 20px #ffc000, 0 0 35px #ff6a00, 2px 2px 5px black; }
+            50% { text-shadow: 0 0 40px #ffe600, 0 0 70px #ffaa00, 2px 2px 5px black; }
+            100% { text-shadow: 0 0 20px #ffc000, 0 0 35px #ff6a00, 2px 2px 5px black; }
+        }
+
+        @keyframes cardFloat {
+            0% { transform: translateY(0px); box-shadow: 0 0 40px rgba(255, 200, 0, 0.6); }
+            50% { transform: translateY(-4px); box-shadow: 0 0 70px rgba(255, 220, 0, 0.9); }
+            100% { transform: translateY(0px); box-shadow: 0 0 40px rgba(255, 200, 0, 0.6); }
+        }
+
+        /* 针对极小宽度（<380px）进一步优化 */
+        @media (max-width: 380px) {
+            .greeting-card p {
+                white-space: normal;   /* 允许换行 */
+                font-size: 4.5vw;
+            }
+            .greeting-card .big {
+                font-size: 6.8vw;
+            }
+            .countdown-line {
+                flex-direction: column;
+                gap: 2px;
+            }
+            .countdown-text, .countdown-time {
+                white-space: normal;
+                text-align: center;
+            }
+            .bottom-section {
+                flex-direction: column;
+                gap: 0.8vh;
+            }
+        }
+
+        /* 针对小高度屏幕（<700px）调整间距，防止溢出 */
+        @media (max-height: 700px) {
+            .greeting-card { padding: 0.5vh 3vw; }
+            .countdown-card { padding: 0.5vh 4vw; }
+            .mid-section { gap: 0.8vh; }
+            .title { font-size: clamp(2rem, 11vh, 4.5rem); }
+            .subtitle { font-size: clamp(1rem, 4vh, 2rem); }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="fireworksCanvas"></canvas>
+    <div class="overlay">
+        <!-- 顶部 -->
+        <div class="top-section">
+            <div class="title">
+                🐴 2026 <span>马</span>年大吉 🐴
+            </div>
+            <div class="subtitle">
+                丙午除夕 · 万马奔腾
+            </div>
+        </div>
+
+        <!-- 中部：祝福卡 + 倒计时卡 -->
+        <div class="mid-section">
+            <!-- 赵相七专属祝福 -->
+            <div class="greeting-card">
+                <p>赵相七在这里祝你</p>
+                <p class="big">马年吉祥！</p>
+                <p>心想之事 <span>马到成功！！</span></p>
+            </div>
+
+            <!-- 倒计时卡片 -->
+            <div class="countdown-card" id="countdownCard">
+                <div class="countdown-line">
+                    <span class="countdown-text" id="countdownLabel">距丙午年</span>
+                    <span class="countdown-time" id="countdownTimer">00天00时00分00秒</span>
+                </div>
+                <div class="countdown-sub" id="countdownSub">除夕夜 · 迎马到</div>
+            </div>
+        </div>
+
+        <!-- 底部 -->
+        <div class="bottom-section">
+            <div class="footer-left">
+                ✦ 丙午马到成功 ✦
+            </div>
+            <div class="info">
+                <i>✨</i> 点击任意处 点燃你的烟花 <i>✨</i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('fireworksCanvas');
+            const ctx = canvas.getContext('2d');
+
+            let width, height;
+            let fireworks = [];
+            let particles = [];
+            let animationFrame = null;
+            let intervalId = null;
+            let countdownInterval = null;
+
+            const rand = (min, max) => Math.random() * (max - min) + min;
+            const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+            function resizeCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+                fireworks = [];
+                particles = [];
+                const count = randInt(14, 20);
+                for (let i = 0; i < count; i++) {
+                    const x = rand(width * 0.1, width * 0.9);
+                    const targetY = rand(height * 0.2, height * 0.7);
+                    addFirework(x, targetY, true);
+                }
+            }
+
+            function addFirework(x, targetY, isRandomColor = true) {
+                if (x < 20 || x > width - 20) x = width / 2;
+                if (targetY < 30) targetY = 100;
+                if (targetY > height - 60) targetY = height - 150;
+
+                let hue = isRandomColor ? rand(0, 360) : rand(0, 360);
+                const color = `hsl(${hue}, 100%, 65%)`;
+
+                fireworks.push({
+                    x: x,
+                    y: height,
+                    targetY: targetY,
+                    speed: rand(5, 9.5),
+                    color: color,
+                    radius: rand(3.5, 6),
+                    exploded: false
+                });
+            }
+
+            function explodeFirework(fw) {
+                const count = randInt(70, 120);
+                const baseX = fw.x;
+                const baseY = fw.targetY;
+                const baseHue = parseInt(fw.color.split(',')[0].split('(')[1]);
+
+                for (let i = 0; i < count; i++) {
+                    const angle = rand(0, Math.PI * 2);
+                    const speed = rand(2, 7.5);
+                    const vx = Math.cos(angle) * speed;
+                    const vy = Math.sin(angle) * speed - 1.2;
+
+                    const hueShift = rand(-35, 35);
+                    let color;
+                    if (Math.random() < 0.2) {
+                        color = 'hsl(55, 100%, 70%)';
+                    } else {
+                        color = `hsl(${(baseHue + hueShift + 360) % 360}, 100%, 65%)`;
+                    }
+
+                    const size = rand(2.2, 5.8);
+                    const life = rand(0.92, 1.0);
+                    const decay = rand(0.008, 0.018);
+
+                    let char = null;
+                    if (Math.random() < 0.08 && particles.filter(p => p.char === '马').length < 38) {
+                        char = '马';
+                    }
+
+                    particles.push({
+                        x: baseX, y: baseY,
+                        vx: vx, vy: vy,
+                        color: color,
+                        size: size,
+                        alpha: life,
+                        decay: decay,
+                        gravity: 0.12,
+                        char: char
+                    });
+                }
+
+                for (let j = 0; j < 3; j++) {
+                    const angle = rand(0, Math.PI * 2);
+                    const speed = rand(2.5, 6);
+                    const vx = Math.cos(angle) * speed;
+                    const vy = Math.sin(angle) * speed - 1.5;
+                    particles.push({
+                        x: baseX, y: baseY,
+                        vx: vx, vy: vy,
+                        color: '#FFD966',
+                        size: 20,
+                        alpha: 1.0,
+                        decay: 0.013,
+                        gravity: 0.1,
+                        char: '马'
+                    });
+                }
+            }
+
+            function updateParticles() {
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0.02 || p.y > height + 120 || p.x < -120 || p.x > width + 120) {
+                        particles.splice(i, 1);
+                    }
+                }
+            }
+
+            function updateFireworks() {
+                for (let i = fireworks.length - 1; i >= 0; i--) {
+                    const f = fireworks[i];
+                    f.y -= f.speed;
+
+                    if (f.y <= f.targetY || f.y < 15) {
+                        explodeFirework(f);
+                        fireworks.splice(i, 1);
+                    }
+                }
+            }
+
+            function autoSpawnFirework() {
+                if (!width || !height) return;
+                const x = rand(40, width - 40);
+                const targetY = rand(height * 0.15, height * 0.7);
+                addFirework(x, targetY, true);
+            }
+
+            function draw() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+                ctx.fillRect(0, 0, width, height);
+
+                for (const f of fireworks) {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.radius * 2, 0, Math.PI * 2);
+                    ctx.fillStyle = f.color.replace('65%', '35%');
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = f.color;
+                    ctx.shadowColor = f.color;
+                    ctx.shadowBlur = 20;
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+
+                for (const p of particles) {
+                    ctx.globalAlpha = p.alpha;
+
+                    if (p.char) {
+                        ctx.font = `${p.size * 1.3}px 'KaiTi', 'Microsoft YaHei', '楷体', '华文楷体', cursive, sans-serif`;
+                        ctx.fillStyle = p.color;
+                        ctx.shadowColor = '#FFD700';
+                        ctx.shadowBlur = 18;
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(p.char, p.x, p.y);
+                    } else {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size * 0.8, 0, Math.PI * 2);
+                        ctx.fillStyle = p.color;
+                        ctx.shadowColor = p.color;
+                        ctx.shadowBlur = 14;
+                        ctx.fill();
+                    }
+                }
+
+                ctx.globalAlpha = 1.0;
+                ctx.shadowBlur = 0;
+                ctx.shadowColor = 'transparent';
+            }
+
+            function loop() {
+                updateFireworks();
+                updateParticles();
+
+                if (Math.random() < 0.006 && fireworks.length < 28) {
+                    autoSpawnFirework();
+                }
+
+                draw();
+                animationFrame = requestAnimationFrame(loop);
+            }
+
+            // 倒计时
+            function updateCountdown() {
+                const targetDate = new Date(2026, 1, 17, 0, 0, 0);
+                const now = new Date();
+
+                if (now >= targetDate) {
+                    document.getElementById('countdownLabel').innerText = '🐴 马年已到';
+                    document.getElementById('countdownTimer').innerText = '';
+                    document.getElementById('countdownSub').innerText = '丙午大吉 · 万事如意';
+                    return;
+                }
+
+                const diff = targetDate - now;
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (86400000)) / (3600000));
+                const minutes = Math.floor((diff % 3600000) / 60000);
+                const seconds = Math.floor((diff % 60000) / 1000);
+
+                const timeStr = `${days}天${hours.toString().padStart(2,'0')}时${minutes.toString().padStart(2,'0')}分${seconds.toString().padStart(2,'0')}秒`;
+                document.getElementById('countdownTimer').innerText = timeStr;
+                document.getElementById('countdownLabel').innerText = '距丙午年';
+                document.getElementById('countdownSub').innerText = '除夕夜 · 迎马到';
+            }
+
+            function startCountdown() {
+                updateCountdown();
+                if (countdownInterval) clearInterval(countdownInterval);
+                countdownInterval = setInterval(updateCountdown, 1000);
+            }
+
+            // 点击交互
+            function handleCanvasClick(e) {
+                e.preventDefault();
+                let clientX, clientY;
+                if (e.touches) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+
+                const rect = canvas.getBoundingClientRect();
+                if (rect.width === 0 || rect.height === 0) return;
+
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+
+                let canvasX = (clientX - rect.left) * scaleX;
+                let canvasY = (clientY - rect.top) * scaleY;
+
+                canvasX = Math.min(width - 25, Math.max(25, canvasX));
+                canvasY = Math.min(height - 40, Math.max(40, canvasY));
+
+                const targetY = canvasY + rand(-20, 30);
+
+                addFirework(canvasX, targetY, false);
+                addFirework(canvasX + rand(-35, 35), targetY - rand(15, 45), false);
+
+                setTimeout(() => {
+                    if (width && height) {
+                        addFirework(canvasX + rand(-40, 40), targetY - rand(10, 30), false);
+                    }
+                }, 50);
+            }
+
+            canvas.addEventListener('click', handleCanvasClick);
+            canvas.addEventListener('touchstart', handleCanvasClick, { passive: false });
+            document.body.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+            function startEverything() {
+                if (animationFrame) cancelAnimationFrame(animationFrame);
+                if (intervalId) clearInterval(intervalId);
+                resizeCanvas();
+                intervalId = setInterval(() => {
+                    if (fireworks.length < 45) autoSpawnFirework();
+                }, 700);
+                loop();
+                startCountdown();
+            }
+
+            startEverything();
+
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                for (let i = 0; i < 6; i++) {
+                    setTimeout(autoSpawnFirework, i * 120);
+                }
+            });
+
+            window.addEventListener('beforeunload', () => {
+                if (intervalId) clearInterval(intervalId);
+                if (animationFrame) cancelAnimationFrame(animationFrame);
+                if (countdownInterval) clearInterval(countdownInterval);
+            });
+        })();
+    </script>
+</body>
+</html>
